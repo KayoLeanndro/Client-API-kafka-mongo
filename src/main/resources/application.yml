@@ -1,0 +1,8 @@
+mservices:
+  client:
+    address:
+      url: http://localhost:8082/addresses
+
+spring:
+  data:
+    mongodb:mongo://localgost:27017/hexagonal
