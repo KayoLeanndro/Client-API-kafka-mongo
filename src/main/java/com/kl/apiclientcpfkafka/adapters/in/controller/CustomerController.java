@@ -1,0 +1,42 @@
+package com.kl.apiclientcpfkafka.adapters.in.controller;
+
+import com.kl.apiclientcpfkafka.adapters.in.controller.mapper.CustomerMapper;
+import com.kl.apiclientcpfkafka.adapters.in.controller.request.CustomerRequest;
+import com.kl.apiclientcpfkafka.adapters.in.controller.response.CustomerResponse;
+import com.kl.apiclientcpfkafka.application.ports.in.FindCustomerByIdInputPort;
+import com.kl.apiclientcpfkafka.application.ports.in.InsertCustomerInputPort;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("api/v1/customers")
+public class CustomerController {
+
+    @Autowired
+    private InsertCustomerInputPort insertCustomerInputPort;
+    private FindCustomerByIdInputPort findCustomerByIdInputPort;
+
+    @Autowired
+    private CustomerMapper customerMapper;
+
+    @PostMapping
+    public ResponseEntity<Void> insert(@Valid @RequestBody CustomerRequest customerRequest) {
+        var customer = customerMapper.toCustomer(customerRequest);
+        insertCustomerInputPort.insert(customer, customerRequest.getZipCode());
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{customerId}")
+    public ResponseEntity<CustomerResponse> find(@PathVariable String customerId){
+
+       return findCustomerByIdInputPort.findCustomerById(customerId)
+               .map(customerMapper::toCustomerResponse)
+               .map(ResponseEntity::ok)
+               .orElse(ResponseEntity.notFound().build());
+
+    }
+
+
+}
