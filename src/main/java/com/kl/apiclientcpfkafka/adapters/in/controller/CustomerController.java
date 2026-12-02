@@ -3,9 +3,12 @@ package com.kl.apiclientcpfkafka.adapters.in.controller;
 import com.kl.apiclientcpfkafka.adapters.in.controller.mapper.CustomerMapper;
 import com.kl.apiclientcpfkafka.adapters.in.controller.request.CustomerRequest;
 import com.kl.apiclientcpfkafka.adapters.in.controller.response.CustomerResponse;
+import com.kl.apiclientcpfkafka.application.core.domain.Customer;
 import com.kl.apiclientcpfkafka.application.ports.in.FindCustomerByIdInputPort;
 import com.kl.apiclientcpfkafka.application.ports.in.InsertCustomerInputPort;
+import com.kl.apiclientcpfkafka.application.ports.in.UpdateCustomerInputPort;
 import jakarta.validation.Valid;
+import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +19,11 @@ public class CustomerController {
 
     @Autowired
     private InsertCustomerInputPort insertCustomerInputPort;
+
+    @Autowired
     private FindCustomerByIdInputPort findCustomerByIdInputPort;
+
+    private UpdateCustomerInputPort updateCustomerInputPort;
 
     @Autowired
     private CustomerMapper customerMapper;
@@ -36,6 +43,16 @@ public class CustomerController {
                .map(ResponseEntity::ok)
                .orElse(ResponseEntity.notFound().build());
 
+    }
+
+    @PutMapping("/{customerId}")
+    public ResponseEntity<CustomerResponse> update(@PathVariable String customerId,
+                                                   @Valid @RequestBody CustomerRequest customerRequest){
+        Customer customer = customerMapper.toCustomer(customerRequest);
+        customer.setId(customerId);
+        updateCustomerInputPort.update(customer, customerRequest.getZipCode());
+
+        return ResponseEntity.noContent().build();
     }
 
 
