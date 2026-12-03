@@ -1,7 +1,6 @@
 package com.kl.apiclientcpfkafka.config.kafka;
 
 import com.kl.apiclientcpfkafka.adapters.in.consumer.message.CustomerMessage;
-import com.kl.apiclientcpfkafka.adapters.in.consumer.message.CustumerMessage;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
