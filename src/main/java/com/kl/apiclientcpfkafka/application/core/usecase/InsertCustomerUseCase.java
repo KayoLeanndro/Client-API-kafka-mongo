@@ -1,5 +1,6 @@
 package com.kl.apiclientcpfkafka.application.core.usecase;
 
+import com.kl.apiclientcpfkafka.adapters.in.consumer.message.CustomerMessage;
 import com.kl.apiclientcpfkafka.application.core.domain.Customer;
 import com.kl.apiclientcpfkafka.application.ports.in.InsertCustomerInputPort;
 import com.kl.apiclientcpfkafka.application.ports.out.FindAddressByZipCodeOutputPort;
