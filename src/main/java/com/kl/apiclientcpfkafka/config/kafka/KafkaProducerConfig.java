@@ -1,5 +1,6 @@
 package com.kl.apiclientcpfkafka.config.kafka;
 
+import com.kl.apiclientcpfkafka.adapters.in.consumer.message.CustomerMessage;
 import com.kl.apiclientcpfkafka.adapters.in.consumer.message.CustumerMessage;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.context.annotation.Bean;
@@ -23,7 +24,7 @@ public class KafkaProducerConfig {
     @Configuration
     public class KafkaConsumerConfig {
         @Bean
-        public ConsumerFactory<String, CustumerMessage> consumerFactory() {
+        public ConsumerFactory<String, CustomerMessage> consumerFactory() {
             Map<String, Object> props = new HashMap<>();
             props.put(BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
             props.put(GROUP_ID_CONFIG, "santana");
@@ -31,13 +32,13 @@ public class KafkaProducerConfig {
             props.put(VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
             props.put(AUTO_OFFSET_RESET_CONFIG, "earliest");
             return new DefaultKafkaConsumerFactory<>(props, new StringDeserializer(), new
-                    JsonDeserializer<>(CustumerMessage.class));
+                    JsonDeserializer<>(CustomerMessage.class));
         }
 
         @Bean
-        public ConcurrentKafkaListenerContainerFactory<String, CustumerMessage>
+        public ConcurrentKafkaListenerContainerFactory<String, CustomerMessage>
         kafkaListenerContainerFactory() {
-            ConcurrentKafkaListenerContainerFactory<String, CustumerMessage> factory = new
+            ConcurrentKafkaListenerContainerFactory<String, CustomerMessage> factory = new
                     ConcurrentKafkaListenerContainerFactory<>();
             factory.setConsumerFactory(consumerFactory());
             return factory;
