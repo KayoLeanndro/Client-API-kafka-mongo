@@ -1,9 +1,7 @@
 package com.kl.apiclientcpfkafka.adapters.out;
 
 import com.kl.apiclientcpfkafka.adapters.out.repository.CustomerRepository;
-import com.kl.apiclientcpfkafka.adapters.out.repository.entity.CustomerEntity;
 import com.kl.apiclientcpfkafka.adapters.out.repository.mapper.CustomerEntityMapper;
-import com.kl.apiclientcpfkafka.adapters.out.repository.mapper.CustomerEntityMapperImpl;
 import com.kl.apiclientcpfkafka.application.core.domain.Customer;
 import com.kl.apiclientcpfkafka.application.ports.out.UpdateCustomerOutputPort;
 import org.springframework.beans.factory.annotation.Autowired;

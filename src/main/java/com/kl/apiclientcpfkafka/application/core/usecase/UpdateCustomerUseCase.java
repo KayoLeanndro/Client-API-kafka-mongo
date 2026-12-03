@@ -5,7 +5,9 @@ import com.kl.apiclientcpfkafka.application.ports.in.FindCustomerByIdInputPort;
 import com.kl.apiclientcpfkafka.application.ports.in.UpdateCustomerInputPort;
 import com.kl.apiclientcpfkafka.application.ports.out.FindAddressByZipCodeOutputPort;
 import com.kl.apiclientcpfkafka.application.ports.out.UpdateCustomerOutputPort;
+import org.springframework.stereotype.Service;
 
+@Service
 public class UpdateCustomerUseCase implements UpdateCustomerInputPort {
 
     private final FindCustomerByIdInputPort findCustomerByIdInputPort;

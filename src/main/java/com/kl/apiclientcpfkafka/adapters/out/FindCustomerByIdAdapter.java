@@ -21,6 +21,6 @@ public class FindCustomerByIdAdapter implements FindCustomerByIdOutputPort {
     @Override
     public Optional<Customer> findCustomerById(String customerId) {
         return Optional.of(customerRepository.findById(customerId)
-                .map(customerEntityMapper::toCustomer).orElseThrow(() -> new RuntimeException("Not Found")));
+                .map(customerEntityMapper::toCustomer).orElseThrow(() -> new RuntimeException("Customer not found")));
     }
 }

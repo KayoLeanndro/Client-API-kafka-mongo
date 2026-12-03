@@ -7,7 +7,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 @Data
 @Document("customer")
-public class CustomerEntity extends Customer {
+public class CustomerEntity {
     private String id;
     private String name;
     private AddressEntity address;

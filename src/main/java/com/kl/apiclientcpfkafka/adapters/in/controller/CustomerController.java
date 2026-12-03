@@ -4,6 +4,7 @@ import com.kl.apiclientcpfkafka.adapters.in.controller.mapper.CustomerMapper;
 import com.kl.apiclientcpfkafka.adapters.in.controller.request.CustomerRequest;
 import com.kl.apiclientcpfkafka.adapters.in.controller.response.CustomerResponse;
 import com.kl.apiclientcpfkafka.application.core.domain.Customer;
+import com.kl.apiclientcpfkafka.application.ports.in.DeleteCustomerByIdInputPort;
 import com.kl.apiclientcpfkafka.application.ports.in.FindCustomerByIdInputPort;
 import com.kl.apiclientcpfkafka.application.ports.in.InsertCustomerInputPort;
 import com.kl.apiclientcpfkafka.application.ports.in.UpdateCustomerInputPort;
@@ -23,7 +24,11 @@ public class CustomerController {
     @Autowired
     private FindCustomerByIdInputPort findCustomerByIdInputPort;
 
+    @Autowired
     private UpdateCustomerInputPort updateCustomerInputPort;
+
+    @Autowired
+    private DeleteCustomerByIdInputPort deleteCustomerByIdInputPort;
 
     @Autowired
     private CustomerMapper customerMapper;
@@ -53,6 +58,14 @@ public class CustomerController {
         updateCustomerInputPort.update(customer, customerRequest.getZipCode());
 
         return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{customerId}")
+    public ResponseEntity<Void> delete(@PathVariable String customerId){
+
+        deleteCustomerByIdInputPort.delete(customerId);
+
+        return ResponseEntity.ok().build();
     }
 
 
