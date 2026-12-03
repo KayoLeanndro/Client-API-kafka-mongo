@@ -1,3 +1,6 @@
+server:
+  port: 8081
+
 mservices:
   client:
     address:
@@ -5,4 +8,10 @@ mservices:
 
 spring:
   data:
-    mongodb:mongo://localgost:27017/hexagonal
+    mongodb:
+      host: localhost
+      port: 27017
+      authentication-database: admin
+      username: root
+      password: example
+      database: hexagonal

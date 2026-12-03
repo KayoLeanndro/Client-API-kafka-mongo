@@ -64,8 +64,10 @@ A aplicação é responsável pelo gerenciamento de clientes e possui integraç�
 - Apache Kafka
 - MapStruct
 - Lombok
-- Maven
+- Gradle
 - MongoDB
+- Docker / Docker Compose
+- WireMock
 
 ---
 
@@ -76,12 +78,12 @@ src/main/java
 │
 ├── adapters
 │   ├── in
+│   │   ├── consumer      (consumer Kafka)
 │   │   └── controller
 │   │
 │   └── out
-│       ├── client
-│       ├── repository
-│       └── mapper
+│       ├── client        (Feign - API de endereço)
+│       └── repository
 │
 ├── application
 │   ├── core
@@ -168,35 +170,52 @@ Exemplos:
 
 ## 🌐 Endpoints
 
-### Cadastrar Cliente
+Base URL: `http://localhost:8081/api/v1/customers`
 
-```http
-POST /customer
-```
+| Método | Rota | Descrição | Resposta |
+|--------|------|-----------|----------|
+| `POST` | `/api/v1/customers` | Cadastra um cliente | `200 OK` |
+| `GET` | `/api/v1/customers/{customerId}` | Busca um cliente pelo ID | `200 OK` / `404 Not Found` |
+| `PUT` | `/api/v1/customers/{customerId}` | Atualiza um cliente | `204 No Content` |
+| `DELETE` | `/api/v1/customers/{customerId}` | Remove um cliente | `200 OK` |
 
-### Exemplo de Requisição
+### Corpo da Requisição (POST e PUT)
+
+Todos os campos são obrigatórios.
 
 ```json
 {
   "name": "Kayo Santana",
   "cpf": "12345678900",
-  "zipCode": "50740-000"
+  "zipCode": "38400000"
+}
+```
+
+> O `zipCode` precisa existir no WireMock (veja `lib/wiremock/mappings`). CEPs disponíveis: `38400000` e `38400001`.
+
+### Exemplo de Resposta (GET)
+
+```json
+{
+  "name": "Kayo Santana",
+  "addressResponse": {
+    "street": "Rua Hexagonal",
+    "city": "Uberlândia",
+    "state": "Minas Gerais"
+  },
+  "cpf": "12345678900",
+  "isValidCpf": false
 }
 ```
 
 ---
 
-### Buscar Cliente por ID
+## 📨 Tópicos Kafka
 
-```http
-GET /customer/{customerId}
-```
-
-### Exemplo
-
-```http
-GET /customer/123
-```
+| Tópico | Papel | Conteúdo |
+|--------|-------|----------|
+| `tp-cpf-validation` | Producer: publicado ao cadastrar um cliente | CPF do cliente (texto) |
+| `tp-cpf-validated` | Consumer (group `santana`): recebe o resultado da validação | JSON com `id`, `name`, `zipCode`, `cpf`, `isValidCpf` |
 
 ---
 
@@ -231,34 +250,114 @@ Serviço de Validação de CPF
 
 ## ▶️ Como Executar
 
-### Clonar o Projeto
+### Pré-requisitos
+
+- Java 17+
+- Docker e Docker Compose
+
+### Portas Utilizadas
+
+| Serviço | Porta | Acesso |
+|---------|-------|--------|
+| API Cliente | 8081 | http://localhost:8081 |
+| WireMock (API de endereço) | 8082 | http://localhost:8082 |
+| Mongo Express | 8083 | http://localhost:8083 (usuário `admin` / senha `pass`) |
+| Kafdrop (UI do Kafka) | 9000 | http://localhost:9000 |
+| Kafka | 9092 | `localhost:9092` |
+| MongoDB | 27017 | `localhost:27017` (usuário `root` / senha `example`) |
+| Zookeeper | 2181 | `localhost:2181` |
+
+### 1. Clonar o Projeto
 
 ```bash
 git clone https://github.com/KayoLeanndro/Client-API-kafka-mongo.git
-```
-
-### Entrar no Diretório
-
-```bash
 cd Client-API-kafka-mongo
 ```
 
-### Executar com Maven
+### 2. Subir a Infraestrutura (Kafka, Zookeeper, Kafdrop e MongoDB)
 
 ```bash
-mvn spring-boot:run
+cd docker-local
+docker compose up -d
 ```
 
-### Gerar Artefato
+### 3. Subir o WireMock (API de endereço)
+
+Em outro terminal, a partir da raiz do projeto:
 
 ```bash
-mvn clean install
+cd lib/wiremock
+java -jar wiremock-standalone-3.13.2.jar --port 8082
 ```
 
-### Executar JAR
+Os mocks ficam em `lib/wiremock/mappings`. Para testar:
 
 ```bash
-java -jar target/api-client-cpf-kafka.jar
+curl http://localhost:8082/addresses/38400000
+```
+
+### 4. Executar a Aplicação
+
+Na raiz do projeto:
+
+```bash
+# Linux / macOS
+./gradlew bootRun
+
+# Windows
+gradlew.bat bootRun
+```
+
+### Gerar e Executar o JAR
+
+```bash
+./gradlew build
+java -jar build/libs/api-client-cpf-kafka-0.0.1-SNAPSHOT.jar
+```
+
+### 5. Testar
+
+```bash
+# Cadastrar
+curl -X POST http://localhost:8081/api/v1/customers   -H "Content-Type: application/json"   -d '{"name":"Kayo Santana","cpf":"12345678900","zipCode":"38400000"}'
+
+# Buscar (use o ID gerado no MongoDB)
+curl http://localhost:8081/api/v1/customers/{customerId}
+```
+
+Depois do cadastro, a mensagem publicada aparece no tópico `tp-cpf-validation` no Kafdrop, e o cliente fica salvo no banco `hexagonal` (visível no Mongo Express).
+
+### 🍃 Acessar o MongoDB
+
+Os dados ficam no banco **`hexagonal`**.
+
+**Pelo navegador (Mongo Express):** acesse http://localhost:8083 com usuário `admin` e senha `pass`.
+
+**Pelo terminal (mongosh dentro do container):**
+
+```bash
+docker exec -it docker-local-mongo-1 mongosh -u root -p example --authenticationDatabase admin
+```
+
+```js
+use hexagonal
+show collections
+db.customer.find().pretty()
+```
+
+**Por uma ferramenta visual (MongoDB Compass, DBeaver etc.):**
+
+```
+mongodb://root:example@localhost:27017/?authSource=admin
+```
+
+> Alterou o `docker-compose.yml`? Rode `docker compose up -d` na pasta `docker-local` para recriar os containers com a nova configuração.
+
+### Parar a Infraestrutura
+
+```bash
+cd docker-local
+docker compose down
 ```
 
 ---
@@ -267,7 +366,7 @@ java -jar target/api-client-cpf-kafka.jar
 
 - Implementação de Testes Unitários.
 - Implementação de Testcontainers.
-- Docker e Docker Compose.
+- Dockerizar a aplicação.
 - Swagger / OpenAPI.
 - Tratamento Global de Exceções.
 - Observabilidade com Micrometer.

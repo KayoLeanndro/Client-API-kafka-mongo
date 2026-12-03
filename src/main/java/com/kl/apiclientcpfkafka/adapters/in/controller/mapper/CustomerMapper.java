@@ -16,5 +16,6 @@ public interface CustomerMapper {
     @Mapping(target = "isValidCpf", ignore = true)
     Customer toCustomer(CustomerRequest customerRequest);
 
+    @Mapping(source = "address", target = "addressResponse")
     CustomerResponse toCustomerResponse(Customer customer);
 }
